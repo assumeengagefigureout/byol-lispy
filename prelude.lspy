@@ -1,0 +1,95 @@
+;; A compact standard library for Lispy.
+
+(def {nil true false} {} 1 0)
+
+; Define named functions with: (fun {name arg...} {body})
+(def {fun} (\ {signature body} {
+  def (head signature) (\ (tail signature) body)
+}))
+
+(fun {fst xs} {eval (head xs)})
+(fun {snd xs} {fst (tail xs)})
+(fun {trd xs} {snd (tail xs)})
+
+(fun {not x} {if x {false} {true}})
+(fun {and x y} {if x {if y {true} {false}} {false}})
+(fun {or x y} {if x {true} {if y {true} {false}}})
+
+(fun {len xs} {
+  if (== xs nil)
+    {0}
+    {+ 1 (len (tail xs))}
+})
+
+(fun {nth n xs} {
+  if (== n 0)
+    {fst xs}
+    {nth (- n 1) (tail xs)}
+})
+
+(fun {last xs} {nth (- (len xs) 1) xs})
+
+(fun {map f xs} {
+  if (== xs nil)
+    {nil}
+    {join (list (f (fst xs))) (map f (tail xs))}
+})
+
+(fun {filter f xs} {
+  if (== xs nil)
+    {nil}
+    {join (if (f (fst xs)) {head xs} {nil})
+          (filter f (tail xs))}
+})
+
+(fun {foldl f acc xs} {
+  if (== xs nil)
+    {acc}
+    {foldl f (f acc (fst xs)) (tail xs)}
+})
+
+(fun {foldr f acc xs} {
+  if (== xs nil)
+    {acc}
+    {f (fst xs) (foldr f acc (tail xs))}
+})
+
+(fun {sum xs} {foldl + 0 xs})
+(fun {product xs} {foldl * 1 xs})
+
+(fun {reverse xs} {
+  if (== xs nil)
+    {nil}
+    {join (reverse (tail xs)) (head xs)}
+})
+
+(fun {take n xs} {
+  if (== n 0)
+    {nil}
+    {join (head xs) (take (- n 1) (tail xs))}
+})
+
+(fun {drop n xs} {
+  if (== n 0)
+    {xs}
+    {drop (- n 1) (tail xs)}
+})
+
+(fun {range from to} {
+  if (> from to)
+    {nil}
+    {join (list from) (range (+ from 1) to)}
+})
+
+(fun {unpack f xs} {eval (join (list f) xs)})
+(fun {pack f & xs} {f xs})
+(def {curry uncurry} unpack pack)
+
+(fun {compose f g x} {f (g x)})
+(fun {identity x} {x})
+
+(fun {fib n} {
+  if (<= n 1)
+    {n}
+    {+ (fib (- n 1)) (fib (- n 2))}
+})
